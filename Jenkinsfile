@@ -25,6 +25,17 @@ pipeline {
             }
         }
 
+        stage('testUnitaires') {
+            steps {
+                sh 'mvn test -Dtest="*ServiceImplTest" -Dsurefire.failIfNoSpecifiedTests=false'
+            }
+            post {
+                always {
+                    junit allowEmptyResults: true, testResults: 'target/surefire-reports/*.xml'
+                }
+            }
+        }
+
         stage('Docker Build') {
             steps {
                 sh "docker build -t ${IMAGE_NAME}:${IMAGE_TAG} ."
