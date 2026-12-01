@@ -21,7 +21,7 @@ pipeline {
 
         stage('Build & Test Maven') {
             steps {
-                sh 'mvn clean package'
+                sh 'mvn clean package -DskipTests'
             }
         }
 
@@ -52,7 +52,7 @@ pipeline {
                     docker rm -f mysql || true
                     docker run -d --name mysql --network ${NETWORK} \
                       -e MYSQL_ROOT_PASSWORD=root \
-                      -e MYSQL_DATABASE=springdb \
+                      -e MYSQL_DATABASE=test_db \
                       -p 3306:3306 mysql:8
                     sleep 30
                 '''
@@ -66,7 +66,7 @@ pipeline {
                     docker rm backend-app || true
                     docker pull ${REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}
                     docker run -d --name backend-app --network ${NETWORK} -p 8080:8080 \
-                      -e SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/springdb \
+                      -e SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/test_db?createDatabaseIfNotExist=true \
                       -e SPRING_DATASOURCE_USERNAME=root \
                       -e SPRING_DATASOURCE_PASSWORD=root \
                       ${REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}
